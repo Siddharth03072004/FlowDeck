@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pm:board-data.schema.json",
+  "title": "Project Management Board",
+  "description": "Board payload returned to the signed-in user's browser. Chat history is deliberately excluded.",
+  "type": "object",
+  "required": ["columns", "cards"],
+  "additionalProperties": false,
+  "properties": {
+    "columns": {
+      "type": "array",
+      "description": "The fixed five columns in canonical order. Only each title is user-editable.",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        { "$ref": "#/$defs/backlogColumn" },
+        { "$ref": "#/$defs/discoveryColumn" },
+        { "$ref": "#/$defs/progressColumn" },
+        { "$ref": "#/$defs/reviewColumn" },
+        { "$ref": "#/$defs/doneColumn" }
+      ],
+      "items": false
+    },
+    "cards": {
+      "type": "object",
+      "description": "Cards keyed by their ID, matching the existing frontend BoardData representation.",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/card" }
+    }
+  },
+  "$defs": {
+    "columnBase": {
+      "type": "object",
+      "required": ["id", "title", "cardIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "cardIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "backlogColumn": {
+      "allOf": [
+        { "$ref": "#/$defs/columnBase" },
+        { "properties": { "id": { "const": "col-backlog" } } }
+      ]
+    },
+    "discoveryColumn": {
+      "allOf": [
+        { "$ref": "#/$defs/columnBase" },
+        { "properties": { "id": { "const": "col-discovery" } } }
+      ]
+    },
+    "progressColumn": {
+      "allOf": [
+        { "$ref": "#/$defs/columnBase" },
+        { "properties": { "id": { "const": "col-progress" } } }
+      ]
+    },
+    "reviewColumn": {
+      "allOf": [
+        { "$ref": "#/$defs/columnBase" },
+        { "properties": { "id": { "const": "col-review" } } }
+      ]
+    },
+    "doneColumn": {
+      "allOf": [
+        { "$ref": "#/$defs/columnBase" },
+        { "properties": { "id": { "const": "col-done" } } }
+      ]
+    },
+    "card": {
+      "type": "object",
+      "required": ["id", "title", "details"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 10000 }
+      }
+    }
+  }
+}
